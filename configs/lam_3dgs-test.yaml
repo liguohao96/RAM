@@ -1,0 +1,247 @@
+name: lam_3dgs
+# freeze cam + grad norm + novels
+mesh_topology: FLAME2023
+data:
+
+  # NPHM-group:
+  #   type: datasets.nphm.NPHMGroupedDataset
+  #   args: 
+  #     - Data/Datasets/fit_2dimg_nphm/dataset23 
+  #     - Data/Datasets/fit_2dimg_nphm/dataset23/dataset.pth
+  #   kwargs:
+  #     segment_root: mask
+  #     mask_remap_conf: [
+  #       [[0],         [0, 0, 0, 0, 0, 0]], # background
+  #       [[2, 23, 24], [0, 1, 0, 0, 0, 0]], # head: neck, face, r_ear, l_ear, r_brow, l_brow, nose, l_lip, u_lip
+  #       [[28],        [1, 0, 0, 0, 0, 0]], # eye:  eye
+  #       [[1, 3],      [0, 0, 1, 0, 0, 0]], # hairg: hair, hat, ear_r
+  #       [[],          [0, 0, 0, 1, 0, 0]], # glass
+  #       [[25, 26, 27],[0, 0, 0, 0, 1, 0]], # teeth: i_mouth
+  #       [[22],        [0, 0, 0, 0, 0, 1]], # cloth: cloth, neck_l
+  #     ]
+  #     down_scale: 1
+  #     group_key:  "pid_eid"
+
+  FFHQ:
+    type: datasets.fit_flame.DatasetV1
+    args: 
+      - Data/Datasets/fit_2dimg_ffhq/dataset23
+      - Data/Datasets/fit_2dimg_ffhq/dataset23/dataset.pth
+    kwargs:
+      segment_root: mask
+      mask_remap_conf: [
+        [[0],                            [0, 0, 0, 0, 0, 0]], # background
+        [[1, 2, 4, 5, 6, 7, 10, 12, 13], [0, 1, 0, 0, 0, 0]], # head: neck, face, r_ear, l_ear, r_brow, l_brow, nose, l_lip, u_lip
+        [[8, 9],                         [1, 0, 0, 0, 0, 0]], # eye:  r_eye, l_eye
+        [[14, 16, 17],                   [0, 0, 1, 0, 0, 0]], # hairg: hair, hat, ear_r
+        [[15],                           [0, 0, 0, 1, 0, 0]], # glass
+        [[11],                           [0, 0, 0, 0, 1, 0]], # teeth: i_mouth
+        [[3, 18],                        [0, 0, 0, 0, 0, 1]], # cloth: cloth, neck_l
+      ]
+      down_scale: 1
+
+  # NPHM:
+  #   type: datasets.fit_flame.DatasetV1
+  #   args: 
+  #     - Data/Datasets/fit_2dimg_nphm/dataset23 
+  #     - Data/Datasets/fit_2dimg_nphm/dataset23/dataset.pth
+  #   kwargs:
+  #     segment_root: mask
+  #     mask_remap_conf: [
+  #       [[0],         [0, 0, 0, 0, 0, 0]], # background
+  #       [[2, 23, 24], [0, 1, 0, 0, 0, 0]], # head: neck, face, r_ear, l_ear, r_brow, l_brow, nose, l_lip, u_lip
+  #       [[28],        [1, 0, 0, 0, 0, 0]], # eye:  eye
+  #       [[1, 3],      [0, 0, 1, 0, 0, 0]], # hairg: hair, hat, ear_r
+  #       [[],          [0, 0, 0, 1, 0, 0]], # glass
+  #       [[25, 26, 27],[0, 0, 0, 0, 1, 0]], # teeth: i_mouth
+  #       [[22],        [0, 0, 0, 0, 0, 1]], # cloth: cloth, neck_l
+  #     ]
+  #     down_scale: 1
+  # H3DS:
+  #   type: datasets.fit_flame.DatasetV1
+  #   args: 
+  #     - Data/Datasets/fit_2dimg_h3ds/dataset23 
+  #     - Data/Datasets/fit_2dimg_h3ds/dataset23/dataset.pth
+  #   kwargs:
+  #     segment_root: mask
+  #     # Sapiens (28)
+  #     mask_remap_conf: [
+  #       [[0],             [0, 0, 0, 0, 0, 0]], # Background
+  #       [[2, 21, 23, 24], [0, 1, 0, 0, 0, 0]], # head: Face_Neck, Torso, Lower_Lip, Upper_Lip
+  #       [[28],            [1, 0, 0, 0, 0, 0]], # eye:  eye
+  #       [[1, 3],          [0, 0, 1, 0, 0, 0]], # hairg: Apparel
+  #       [[],              [0, 0, 0, 1, 0, 0]], # 
+  #       [[25, 26, 27],    [0, 0, 0, 0, 1, 0]], # teeth: Lower_Teeth, Upper_Teeth, Tongue
+  #       [[22],            [0, 0, 0, 0, 0, 1]], # cloth: Upper_Clogthing
+  #     ]
+  #     down_scale: 1
+
+  VFHQ-group:
+    type: datasets.vfhq.VFHQVHAPDataset
+    args: 
+      - Data/Datasets/vhap_2dvid_vfhqtest2
+    kwargs:
+      down_scale: 1
+      ndc_sign:   -1
+
+model:
+  Sapiens:
+    - Data/Models/sapiens/normal/checkpoints/sapiens_0.3b/sapiens_0.3b_normal_render_people_epoch_66_torchscript.pt2
+    # - Data/Models/sapiens/depth/checkpoints/sapiens_0.3b/sapiens_0.3b_render_people_epoch_100_torchscript.pt2
+  # ICLight: True
+  Encoder: True
+  Decoder:
+    kwargs: 
+      # shader_type: "vertex_pbr_rand"
+      shader_type: "vertex_ibl"
+      # shader_type: "vertex_grt_ao"
+      # shader_type: "vertex_sh2"
+      # normal_type: "offset_origin_mlp" # offset from mesh's surface
+      normal_type: "offset_origin" # offset from mesh's surface
+      dynamic_nrm: True
+      head_tyep:   "mlp"
+      occlusion_type:     "static"
+      skin_moe:           True
+      ibl_kwargs:
+        energy_compensation: True
+        # f0_type:            "metallic"
+        dual_specular_lobe: True
+        # dual_specular_lobe:  False
+        # energy_compensation: False
+        f0_type:            "mix"
+        kd_type:            "metallic"
+      grt_kwargs:
+        # energy_compensation: True
+        energy_compensation: False
+      tone_mapping:         "none"
+      # gamma_correction:     True
+      # color_clamp:          True
+      # aux_shader:           "vertex_grt"
+      # aux_shader:           "vertex_grt_ao"
+      aux_shader:           "none"
+  EnvNet:
+    kwargs:
+      resolution: [64, 64]
+      d_model:  256
+      n_layer:  6
+      n_dir:    4
+      root_pose_cond:      True # False
+      ignore_cam_position: True
+      predictor: "dir_normal"
+      freeze_encoder: False
+
+optimizer:
+  type: torch.optim.AdamW
+  kwargs:
+    lr:           0.0001   # 1e-4
+    weight_decay: 0.0001   # 1e-4
+  groups:
+    - regex: "Encoder:.*"
+      name:  "Encoder default"
+      lr:    0
+    # - regex: "Decoder:layers.9.*"
+    #   name:  "Decoder last transformer"
+    #   lr:    0.00003  # 3e-5
+    - regex: "Decoder:renderer.mlp_net.*"
+      name:  "Decoder mlp_net"
+      lr:    0.00003  # 3e-5
+    - regex: "Decoder:renderer.gs_net.out_layers.shs.*"
+      name:  "Decoder albedo"
+      lr:    0.00003  # 3e-5
+    - regex: "Decoder:renderer.gs_net.out_layers.roughness.*"
+      name:  "Decoder roughness"
+    - regex: "Decoder:renderer.gs_net.out_layers.metallic.*"
+      name:  "Decoder metallic"
+    - regex: "Decoder:renderer.gs_net.out_layers.occlusion.*"
+      name:  "Decoder occlusion"
+    - regex: "Decoder:renderer.gs_net.out_layers.normal.*"
+      name:  "Decoder normal"
+    - regex: "Decoder:renderer.gs_net.out_layers.moe_skin.*"
+      name:  "Decoder moe_skin"
+    - regex: "Decoder:renderer.gs_net.*"
+      name:  "Decoder gs_net"
+      lr:    0.00003  # 3e-5
+    - regex: "Decoder:renderer.bg_img_head.*"
+      name:  "Decoder bg_img_head"
+    - regex: "Decoder:renderer.env_map2sh.*"
+      name:  "Decoder env_map2sh"
+      lr:    0.00003  # 3e-5
+    - regex: "Decoder:envmap_predictor.*"
+      name:  "Decoder envmap predictor"
+    # - regex: "Decoder:transformer.layers.9.*"
+    #   name:  "Decoder transformer"
+    #   lr:    0.000001 # 1e-6
+    - regex: "Decoder:.*"
+      name:  "Decoder default"
+      lr:    0
+    # - regex: "Decoder:.*"
+    #   name:  "Decoder default"
+    - regex: "EnvNet:image_encoder.*"
+      name:  "EnvNet Encoder"
+      lr:    0
+    - regex: "EnvNet:.*"
+      name:  "EnvNet default"
+      lr:           0.0001   # 1e-4
+      weight_decay: 0.0001   # 1e-4
+
+loss:
+  weight: 
+    image:
+      img_gs:         1
+      lpips:          0 # 1
+      alp_gs:         1
+      ss_match:       10
+      fs_offset:      0.1
+      bcg_rgbvar:     0.01
+      bcg_smooth:     0.01
+      bcg_image:      0.01
+      diff_smooth:    0.1
+      spec_l1:        0.1
+      ic_match:       1
+      nrm_dep:        0.1
+      skin_std:       1
+      mat_l0smooth:   0.1
+      # shader_match:   0.3
+    group:
+      img_gs:         1
+      lpips:          0 # 1
+      alp_gs:         1
+      # seg_reg:        10
+      repa_proj:      0 # 1
+      ss_match:       10
+      ic_match:       1
+      nrm_dep:        0.1
+      fs_offset:      0.1
+      bcg_rgbvar:     0.01
+      bcg_smooth:     0.01
+      bcg_image:      0.01
+      diff_smooth:    0.1
+      spec_l1:        0.1
+      skin_std:       1
+      mat_l0smooth:   0.1
+      # shader_match:   0.3
+  decay:
+    image:
+      rec3d_reg:    [0.7, 50000]  # 0.7 by 50k 
+
+train:
+  # drop_models:  [G, Decoder_ema, Style_D]
+  drop_models:  [G, Decoder_ema, Style_D, ICLight]
+  frame_wise_attr: ["m2v", "ndc", "bg_raw", "light",
+                    "exp", "eyelid",
+                    "neck_pose", "jaw_pose", "eye_pose"]  # exchange shape, material, field, bump
+  fix_image_cam: True
+  interp_kwargs: 
+    mode: area
+  num_workers:   8
+  group_size:    4
+  image_loss:    "l1_ssim"
+  segim_loss:    "l1"
+  lpips_net:     alex
+  grad_norm:     10
+  eval_interval: 5000
+  eval_downscale: 1
+  log_state_steps: 10
+  # gtimg_with_back: False
+  ic_match_loss: "lab"
+# PORT=9871 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7,8,9 bash make_env.sh bash run_ddp.sh train_vae_3dgs_v4.py configs/ffrec/vae_3dgs-256-g1-3.yaml -bs 20 --checkpoint Data/checkpoints/2-70000.zip
